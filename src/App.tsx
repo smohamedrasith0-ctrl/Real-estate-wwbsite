@@ -42,7 +42,13 @@ const defaultSettings: Settings = {
 };
 
 export default function App() {
-  const [currentPage, setCurrentPage] = useState<string>('home');
+  const [currentPage, setCurrentPage] = useState<string>(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('admin') === 'true' || window.location.hash === '#admin') {
+      return 'admin-login';
+    }
+    return 'home';
+  });
   const [settings, setSettings] = useState<Settings | null>(null);
   const [properties, setProperties] = useState<Property[]>([]);
   const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
@@ -73,6 +79,18 @@ export default function App() {
     if (adminToken) {
       verifyAdminToken(adminToken);
     }
+  }, [adminToken]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
+        e.preventDefault();
+        setCurrentPage(adminToken ? 'admin' : 'admin-login');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, [adminToken]);
 
   useEffect(() => {

@@ -24,7 +24,18 @@ export const Footer: React.FC<FooterProps> = ({ setCurrentPage, settings }) => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 pb-16 border-b border-stone-800">
           {/* Brand Info */}
           <div className="space-y-6">
-            <div className="flex items-center gap-3">
+            <div
+              onClick={() => {
+                const count = (window as any).__aurelia_taps = ((window as any).__aurelia_taps || 0) + 1;
+                if (count >= 5) {
+                  (window as any).__aurelia_taps = 0;
+                  setCurrentPage('admin-login');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+              }}
+              className="flex items-center gap-3 cursor-pointer select-none"
+              title="Aurelia Estates"
+            >
               <div className="w-10 h-10 rounded-full border-2 border-sky-400 flex items-center justify-center bg-stone-800 shadow-lg">
                 <span className="font-serif text-sky-400 font-bold text-xl tracking-tighter">A</span>
               </div>
