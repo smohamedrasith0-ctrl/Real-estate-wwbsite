@@ -1,106 +1,15 @@
 export async function getDB(db: any) {
   if (!db) throw new Error('D1 database binding DB is not available');
 
-  await db.exec(`
-    CREATE TABLE IF NOT EXISTS settings (
-      id INTEGER PRIMARY KEY CHECK (id = 1),
-      company_name TEXT,
-      tagline TEXT,
-      hero_headline TEXT,
-      hero_description TEXT,
-      hero_image TEXT,
-      about_intro TEXT,
-      about_history TEXT,
-      mission TEXT,
-      vision TEXT,
-      phone TEXT,
-      whatsapp TEXT,
-      email TEXT,
-      address TEXT,
-      instagram TEXT,
-      facebook TEXT,
-      twitter TEXT,
-      linkedin TEXT,
-      stat_volume TEXT,
-      stat_estates TEXT,
-      stat_satisfaction TEXT,
-      stat_years TEXT,
-      footer_info TEXT
-    );
-
-    CREATE TABLE IF NOT EXISTS admins (
-      id TEXT PRIMARY KEY,
-      email TEXT UNIQUE,
-      password_hash TEXT,
-      name TEXT,
-      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-    );
-
-    CREATE TABLE IF NOT EXISTS properties (
-      id TEXT PRIMARY KEY,
-      title TEXT,
-      slug TEXT,
-      description TEXT,
-      price REAL,
-      property_type TEXT,
-      category TEXT,
-      location TEXT,
-      address TEXT,
-      bedrooms INTEGER,
-      bathrooms INTEGER,
-      built_up_area REAL,
-      land_area REAL,
-      status TEXT,
-      is_featured INTEGER,
-      images TEXT,
-      floor_plans TEXT,
-      amenities TEXT,
-      video_url TEXT,
-      agent_name TEXT,
-      agent_phone TEXT,
-      agent_email TEXT,
-      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
-    );
-
-    CREATE TABLE IF NOT EXISTS enquiries (
-      id TEXT PRIMARY KEY,
-      property_id TEXT,
-      name TEXT,
-      email TEXT,
-      phone TEXT,
-      subject TEXT,
-      message TEXT,
-      status TEXT,
-      notes TEXT,
-      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-    );
-
-    CREATE TABLE IF NOT EXISTS sessions (
-      token TEXT PRIMARY KEY,
-      admin_id TEXT,
-      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-    );
-
-    CREATE TABLE IF NOT EXISTS testimonials (
-      id TEXT PRIMARY KEY,
-      client_name TEXT,
-      role TEXT,
-      comment TEXT,
-      rating INTEGER,
-      avatar_url TEXT
-    );
-
-    CREATE TABLE IF NOT EXISTS team (
-      id TEXT PRIMARY KEY,
-      name TEXT,
-      role TEXT,
-      email TEXT,
-      phone TEXT,
-      bio TEXT,
-      photo_url TEXT
-    );
-  `);
+  await db.batch([
+    db.prepare("CREATE TABLE IF NOT EXISTS settings (id INTEGER PRIMARY KEY CHECK (id = 1), company_name TEXT, tagline TEXT, hero_headline TEXT, hero_description TEXT, hero_image TEXT, about_intro TEXT, about_history TEXT, mission TEXT, vision TEXT, phone TEXT, whatsapp TEXT, email TEXT, address TEXT, instagram TEXT, facebook TEXT, twitter TEXT, linkedin TEXT, stat_volume TEXT, stat_estates TEXT, stat_satisfaction TEXT, stat_years TEXT, footer_info TEXT)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS admins (id TEXT PRIMARY KEY, email TEXT UNIQUE, password_hash TEXT, name TEXT, created_at DATETIME DEFAULT CURRENT_TIMESTAMP)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS properties (id TEXT PRIMARY KEY, title TEXT, slug TEXT, description TEXT, price REAL, property_type TEXT, category TEXT, location TEXT, address TEXT, bedrooms INTEGER, bathrooms INTEGER, built_up_area REAL, land_area REAL, status TEXT, is_featured INTEGER, images TEXT, floor_plans TEXT, amenities TEXT, video_url TEXT, agent_name TEXT, agent_phone TEXT, agent_email TEXT, created_at DATETIME DEFAULT CURRENT_TIMESTAMP, updated_at DATETIME DEFAULT CURRENT_TIMESTAMP)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS enquiries (id TEXT PRIMARY KEY, property_id TEXT, name TEXT, email TEXT, phone TEXT, subject TEXT, message TEXT, status TEXT, notes TEXT, created_at DATETIME DEFAULT CURRENT_TIMESTAMP)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, admin_id TEXT, created_at DATETIME DEFAULT CURRENT_TIMESTAMP)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS testimonials (id TEXT PRIMARY KEY, client_name TEXT, role TEXT, comment TEXT, rating INTEGER, avatar_url TEXT)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS team (id TEXT PRIMARY KEY, name TEXT, role TEXT, email TEXT, phone TEXT, bio TEXT, photo_url TEXT)")
+  ]);
 
   const settingsCount = await db.prepare('SELECT COUNT(*) as count FROM settings').first();
   if (!settingsCount || settingsCount.count === 0) {
@@ -135,7 +44,6 @@ export async function getDB(db: any) {
 
   const adminCount = await db.prepare('SELECT COUNT(*) as count FROM admins').first();
   if (!adminCount || adminCount.count === 0) {
-    // admin123 sha256 hash: 240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9
     await db.prepare('INSERT INTO admins (id, email, password_hash, name) VALUES (?, ?, ?, ?)').bind(
       'admin-uuid-1',
       'admin@aurelia.com',
@@ -192,7 +100,7 @@ export async function getDB(db: any) {
         is_featured: 1,
         images: JSON.stringify([
           'https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?auto=format&fit=crop&q=80&w=1200',
-          'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&q=80&w=1200'
+          'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&q=80&w=800'
         ]),
         floor_plans: JSON.stringify(['https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&q=80&w=800']),
         amenities: JSON.stringify(['Private Garden', 'Heritage Architecture', '6-Car Garage', 'Wine Cellar', 'Modular Kitchen', 'Power Backup']),
