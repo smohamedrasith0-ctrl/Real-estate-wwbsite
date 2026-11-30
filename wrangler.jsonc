@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "real-estate-wwbsite",
+  "compatibility_date": "2026-11-30",
+  "pages_build_output_dir": "./dist",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "aurelia-db",
+      "database_id": "6ad0f592-c9a3-430f-b801-53d5143a05b1"
+    }
+  ]
+}
